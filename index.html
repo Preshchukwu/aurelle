@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurelle — Waterfront Residences</title>
+<meta name="description" content="An interactive tower. Pick a level, fly through the facade, and step inside the residence.">
+<meta name="theme-color" content="#0a0f13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0f13'/%3E%3Cpath d='M6 20a10 10 0 0 1 20 0M6 25h20M16 5v5' fill='none' stroke='%23e8935f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-mode="loading">
+
+<!-- ============ Loader ============ -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader__mark" id="ld-mark"></div>
+  <div class="loader__name" id="ld-name">aurelle</div>
+  <div class="loader__bar"><i id="ld-fill"></i></div>
+  <div class="loader__pct"><span id="ld-pct">0</span><small>%</small></div>
+  <div class="loader__note">Getting the view ready</div>
+</div>
+
+<!-- ============ Nav ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#" id="brand" data-cursor aria-label="Back to the tower">
+    <span class="brand__mark" id="brand-mark"></span>
+    <span class="brand__name" id="brand-name">aurelle</span>
+  </a>
+  <nav class="nav__links" aria-label="Primary">
+    <button class="nav__link" data-nav="residences" data-cursor>The tower</button>
+    <button class="nav__link" data-nav="penthouse" data-cursor>Sky Terrace</button>
+    <a class="nav__link" href="#availability" data-scroll data-cursor>Homes</a>
+    <a class="nav__link" href="#amenities" data-scroll data-cursor>Amenities</a>
+    <a class="nav__link" href="#location" data-scroll data-cursor>Location</a>
+    <button class="btn btn--light" id="cta-tour" data-cursor>Book a viewing</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ Interactive tower ============ -->
+<div class="journey" id="journey">
+<section class="experience" id="experience" aria-label="Interactive tower">
+<div class="stage" id="stage">
+  <div class="frame" id="frame">
+    <div class="cam" id="cam">
+      <video id="v-tower" class="vid is-on" muted playsinline preload="auto" disablepictureinpicture
+             poster="assets/img/tower-first.jpg" aria-hidden="true"></video>
+      <!-- room videos are injected here by app.js -->
+      <div class="edge" id="edge"></div>
+      <div class="plan-light" id="plan-light"></div>
+      <div class="layer tower-ui" id="tower-ui" role="group" aria-label="Choose a level"></div>
+      <div class="layer plan-ui" id="plan-ui" role="group" aria-label="Rooms"></div>
+    </div>
+  </div>
+  <div class="vignette"></div>
+  <div class="bar bar--top"></div>
+  <div class="bar bar--bottom"></div>
+  <div class="hud" id="hud"><span id="hud-l"></span><span id="hud-r">00:00:00</span></div>
+  <div class="bloom" id="bloom"></div>
+  <div class="grain"></div>
+</div>
+
+<section class="hero-copy" id="hero-copy">
+  <p class="eyebrow" id="hc-eyebrow"></p>
+  <h1 id="hc-title"></h1>
+  <p class="hero-copy__blurb" id="hc-blurb"></p>
+</section>
+<div class="hint" id="hint"><i></i><span id="hint-text">Move over the tower to pick a level</span></div>
+<div class="leader" id="leader"></div>
+<aside class="floor-card" id="floor-card" aria-live="polite">
+  <div class="fc__badge"><small>Level</small><b id="fc-num">19</b></div>
+  <div class="fc__body">
+    <h3 id="fc-title"></h3>
+    <p id="fc-spec"></p>
+    <span class="chip" id="fc-chip"></span>
+  </div>
+</aside>
+
+<div class="timeline" id="timeline" aria-label="Fly-through timeline">
+  <span class="tl__label">Exterior</span>
+  <div class="tl__track" id="tl-track" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" data-cursor>
+    <i class="tl__fill" id="tl-fill"></i><b class="tl__knob" id="tl-knob"></b>
+  </div>
+  <span class="tl__label">Floor plan</span>
+  <span class="tl__hint" id="tl-hint">Scroll to step inside</span>
+</div>
+
+<aside class="panel" id="panel">
+  <p class="eyebrow" id="p-eyebrow"></p>
+  <h2 id="p-title"></h2>
+  <ul class="specs"><li id="p-beds"></li><li id="p-baths"></li><li id="p-sqft"></li></ul>
+  <p class="price"><small>Guide price from</small><b id="p-price"></b></p>
+  <p class="panel__blurb" id="p-blurb"></p>
+  <h4 class="panel__sub">Step inside</h4>
+  <ul class="rooms" id="p-rooms"></ul>
+  <div class="panel__actions">
+    <button class="btn btn--ghost btn--plain back" id="p-back" data-cursor>Tower view</button>
+    <button class="btn btn--light" id="p-req" data-cursor>Get the floor plan</button>
+  </div>
+</aside>
+
+<section class="room-ui" id="room-ui">
+  <button class="btn btn--dark btn--plain back room-back" id="r-back" data-cursor>Floor plan</button>
+  <div class="room-cap">
+    <p class="eyebrow" id="rc-eyebrow"></p>
+    <h2 id="rc-title"></h2>
+    <ul id="rc-feats"></ul>
+  </div>
+  <div class="room-tabs" id="room-tabs" role="tablist" aria-label="Rooms"></div>
+</section>
+
+<button class="scroll-cue" id="scroll-cue" type="button" data-cursor aria-label="Scroll to the building details">
+  <span>Explore the building</span><i aria-hidden="true"></i>
+</button>
+</section><!-- /experience -->
+</div><!-- /journey -->
+
+<!-- =====================================================================
+     DETAIL SECTIONS — every word below is PLACEHOLDER copy. Edit freely.
+     <span data-brand></span> inserts the brand name.
+     ===================================================================== -->
+
+<!-- ============ 01 · The idea ============ -->
+<section class="sec sec--ink" id="intro">
+  <div class="wrap">
+    <div class="idea">
+      <span class="label reveal"><i>01</i>The idea</span>
+      <p class="idea__statement reveal">A tower should earn its view. Ours starts with how a <em>morning feels at the window</em> and ends with how the whole building lives together.</p>
+    </div>
+    <div class="bento">
+      <figure class="shot reveal"><img src="assets/img/bedroom-last.jpg" alt="Main suite with balcony views" width="1280" height="720" loading="lazy" decoding="async"><figcaption>Main suite</figcaption></figure>
+      <figure class="shot reveal"><img src="assets/img/living-last.jpg" alt="Open great room and kitchen" width="1280" height="720" loading="lazy" decoding="async"><figcaption>Great room</figcaption></figure>
+      <figure class="shot reveal"><img src="assets/img/bath-last.jpg" alt="Spa-style bath" width="1280" height="720" loading="lazy" decoding="async"><figcaption>Spa bath</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 · By the numbers ============ -->
+<section class="sec sec--ink2" id="facts">
+  <div class="wrap">
+    <header class="fhead">
+      <div><span class="label reveal"><i>02</i>By the numbers</span>
+      <h2 class="reveal">Built around what you&rsquo;ll <em>feel every day.</em></h2></div>
+    </header>
+    <ul class="ledger">
+      <li class="reveal"><b data-count="42">42</b><div><h3>Levels</h3><p>Slender and glass-wrapped, angled so the bay stays in frame from every window.</p></div><small>above the water</small></li>
+      <li class="reveal"><b data-count="168">168</b><div><h3>Homes</h3><p>Eight layouts, from compact one-bedrooms with a study to full-level sky residences.</p></div><small>residences</small></li>
+      <li class="reveal"><b>Q4 2027</b><div><h3>Handover</h3><p>Dates are written into your contract, with monthly build photos until the keys are yours.</p></div><small>expected</small></li>
+      <li class="reveal"><b data-count="10" data-suffix="%">10%</b><div><h3>To reserve</h3><p>A modest deposit holds your home while the paperwork is finalised.</p></div><small>deposit</small></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 03 · The homes ============ -->
+<section class="sec sec--ink" id="availability">
+  <div class="wrap">
+    <header class="rhead">
+      <div><span class="label reveal"><i>03</i>The homes</span>
+      <h2 class="reveal">Pick your level, <em>then your layout.</em></h2></div>
+      <button class="btn btn--ghost reveal" type="button" data-open-tour data-cursor>Ask for all floor plans</button>
+    </header>
+    <div class="pgrid" id="res-grid"></div>
+    <p class="fine reveal">Prices, sizes and availability are placeholders and subject to change. Renderings are artist&rsquo;s impressions.</p>
+  </div>
+</section>
+
+<!-- ============ 04 · Shared spaces (hover or tap a panel) ============ -->
+<section class="sec sec--ink2" id="amenities">
+  <div class="wrap">
+    <header class="ahead">
+      <div><span class="label reveal"><i>04</i>Shared spaces</span>
+      <h2 class="reveal">Everything you need, <em>one elevator ride away.</em></h2></div>
+      <p class="lead reveal">Eight floors of shared space designed like a private members&rsquo; club, from the first swim of the morning to the last drink of the night.</p>
+    </header>
+    <!-- placeholder imagery: swap each <img> for a render of that space -->
+    <div class="amn-row reveal" id="amn-row">
+      <button class="amn is-active" type="button"><img src="assets/img/tower-first.jpg" alt="" loading="lazy" decoding="async"><span class="amn__idx">01</span><span class="amn__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 13V5a2 2 0 0 1 4 0M14 13V5a2 2 0 0 1 4 0M8 9h6"/></svg></span><span class="amn__vt">Infinity pool</span><span class="amn__body"><strong>Infinity pool</strong><p>A heated 25-metre pool that melts into the bay, with shaded cabanas and a plunge pool.</p></span></button>
+      <button class="amn" type="button"><img src="assets/img/living-last.jpg" alt="" loading="lazy" decoding="async"><span class="amn__idx">02</span><span class="amn__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l-7 8zM12 12v8M8 20h8"/></svg></span><span class="amn__vt">Sky lounge</span><span class="amn__body"><strong>Sky lounge</strong><p>A residents&rsquo; bar and terrace on the top level, with 360&deg; views of the water and the skyline.</p></span></button>
+      <button class="amn" type="button"><img src="assets/img/bedroom-last.jpg" alt="" loading="lazy" decoding="async"><span class="amn__idx">03</span><span class="amn__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M5 18a7 7 0 0 1 14 0M12 8V5M10 5h4"/></svg></span><span class="amn__vt">Concierge</span><span class="amn__body"><strong>Concierge, 24/7</strong><p>Deliveries, reservations, valet and housekeeping, handled before you think to ask.</p></span></button>
+      <button class="amn" type="button"><img src="assets/img/bath-last.jpg" alt="" loading="lazy" decoding="async"><span class="amn__idx">04</span><span class="amn__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19l8-8"/></svg></span><span class="amn__vt">Spa &amp; wellness</span><span class="amn__body"><strong>Spa &amp; wellness</strong><p>Sauna, steam room, cold plunge and treatment suites, open from sunrise until late.</p></span></button>
+      <button class="amn" type="button"><img src="assets/img/tower-last.jpg" alt="" loading="lazy" decoding="async"><span class="amn__idx">05</span><span class="amn__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></svg></span><span class="amn__vt">Fitness studio</span><span class="amn__body"><strong>Fitness studio</strong><p>Strength, cardio and a private room for yoga and Pilates, with trainers on call.</p></span></button>
+      <button class="amn" type="button"><img src="assets/img/living-first.jpg" alt="" loading="lazy" decoding="async"><span class="amn__idx">06</span><span class="amn__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M10 9l5 3-5 3z"/></svg></span><span class="amn__vt">Screening room</span><span class="amn__body"><strong>Screening room</strong><p>A 20-seat cinema you can book for premieres, big matches and family movie nights.</p></span></button>
+    </div>
+    <p class="amen__more reveal">Also in the building: marina berths, a work lounge, a children&rsquo;s playroom and secure parcel lockers.</p>
+  </div>
+</section>
+
+<!-- ============ 05 · The address ============ -->
+<section class="sec sec--ink" id="location">
+  <div class="wrap loc">
+    <div class="loc__copy">
+      <span class="label reveal"><i>05</i>The address</span>
+      <h2 class="reveal">Close to the city, <em>closer to the water.</em></h2>
+      <p class="lead reveal">On the waterfront at the edge of the business district, <span data-brand></span> keeps work, school and the weekend all within a short walk or a quick drive.</p>
+      <ul class="times">
+        <li class="reveal"><b>3<small>min</small></b><span>Marina &middot; on foot</span></li>
+        <li class="reveal"><b>2<small>min</small></b><span>Waterfront park</span></li>
+        <li class="reveal"><b>6<small>min</small></b><span>Central station</span></li>
+        <li class="reveal"><b>8<small>min</small></b><span>Downtown &middot; by car</span></li>
+        <li class="reveal"><b>10<small>min</small></b><span>Leading schools</span></li>
+        <li class="reveal"><b>22<small>min</small></b><span>International airport</span></li>
+      </ul>
+      <p class="addr reveal">123 Waterfront Avenue &middot; Your City</p>
+    </div>
+    <figure class="loc__map reveal">
+      <svg viewBox="0 0 640 520" role="img" aria-label="Illustrative map showing the tower on the waterfront with nearby destinations">
+        <defs>
+          <linearGradient id="mp-water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12293c"/><stop offset="1" stop-color="#0b1823"/></linearGradient>
+          <radialGradient id="mp-glow"><stop offset="0" stop-color="#f5bf9a" stop-opacity=".55"/><stop offset="1" stop-color="#f5bf9a" stop-opacity="0"/></radialGradient>
+          <pattern id="mp-grid" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><path d="M46 0H0V46" fill="none" stroke="rgba(244,238,227,.055)"/></pattern>
+        </defs>
+        <rect width="640" height="520" fill="#0d1319"/>
+        <rect width="640" height="520" fill="url(#mp-grid)"/>
+        <!-- water -->
+        <path d="M0 0H292C250 92 322 150 268 232C214 312 292 392 238 520H0Z" fill="url(#mp-water)"/>
+        <path d="M292 0C250 92 322 150 268 232C214 312 292 392 238 520" fill="none" stroke="rgba(232,147,95,.42)" stroke-width="1.4"/>
+        <path d="M30 120c40-14 80 12 120 0s64-12 100 0M20 300c44-14 84 12 124 0s62-10 96 2M44 430c36-10 70 10 106 0" fill="none" stroke="rgba(244,238,227,.07)"/>
+        <!-- roads -->
+        <g fill="none" stroke="rgba(244,238,227,.16)" stroke-width="2.4" stroke-linecap="round">
+          <path d="M316 0C372 150 410 262 640 336"/>
+          <path d="M268 232C380 214 500 190 640 128"/>
+          <path d="M250 520C330 430 430 410 640 430"/>
+          <path d="M440 0C470 120 520 230 640 262" stroke-width="1.6" stroke="rgba(244,238,227,.1)"/>
+        </g>
+        <!-- park -->
+        <path d="M296 296l54-18 32 40-44 34-52-20z" fill="rgba(143,211,168,.13)" stroke="rgba(143,211,168,.35)"/>
+        <!-- walking rings -->
+        <g fill="none" stroke="rgba(245,191,154,.4)" stroke-dasharray="3 7" stroke-width="1">
+          <circle cx="352" cy="236" r="74"/><circle cx="352" cy="236" r="148"/><circle cx="352" cy="236" r="222"/>
+        </g>
+        <g font-family="Inter,sans-serif" font-size="9" letter-spacing="1.6" fill="rgba(245,191,154,.7)">
+          <text x="358" y="156">5 MIN</text><text x="358" y="82">10 MIN</text><text x="358" y="8">15 MIN</text>
+        </g>
+        <!-- destinations -->
+        <g font-family="Inter,sans-serif" font-size="10" letter-spacing="1.4" fill="rgba(244,238,227,.78)">
+          <circle cx="520" cy="128" r="4" fill="#f4eee3"/><text x="532" y="132">DOWNTOWN</text>
+          <circle cx="468" cy="298" r="4" fill="#f4eee3"/><text x="480" y="302">STATION</text>
+          <circle cx="594" cy="432" r="4" fill="#f4eee3"/><text x="500" y="456">AIRPORT</text>
+          <circle cx="262" cy="206" r="4" fill="#f4eee3"/><text x="150" y="196">MARINA</text>
+          <text x="316" y="332" fill="rgba(143,211,168,.9)">PARK</text>
+        </g>
+        <!-- the tower -->
+        <circle cx="352" cy="236" r="64" fill="url(#mp-glow)"/>
+        <g transform="translate(352 236)">
+          <circle r="22" fill="none" stroke="#f5bf9a" stroke-opacity=".7"><animate attributeName="r" values="10;40" dur="2.8s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".8;0" dur="2.8s" repeatCount="indefinite"/></circle>
+          <circle r="9" fill="#f5bf9a"/><circle r="3.4" fill="#0d1319"/>
+        </g>
+      </svg>
+      <figcaption>Illustrative map &mdash; swap for your live map</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 06 · The builders ============ -->
+<section class="sec sec--ink3" id="about">
+  <div class="wrap about">
+    <div class="about__top">
+      <span class="label reveal"><i>06</i>The builders</span>
+      <div>
+        <p class="about__statement reveal">We&rsquo;ve spent twenty-five years learning what people notice in a home&rsquo;s first minute, and what they still love ten years on. <em>Every project starts there.</em></p>
+        <div class="about__more reveal"><a class="more" href="#contact" data-scroll data-cursor>Talk to the team <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
+      </div>
+    </div>
+    <figure class="banner reveal">
+      <img src="assets/img/tower-last.jpg" alt="" loading="lazy" decoding="async">
+      <figcaption class="banner__cap">Placeholder &mdash; add a team or project photo</figcaption>
+      <ul class="astats">
+        <li class="astat"><b data-count="25" data-suffix="+">25+</b><span>Years building</span></li>
+        <li class="astat"><b data-count="40">40</b><span>Developments delivered</span></li>
+        <li class="astat"><b data-count="6500" data-suffix="+">6,500+</b><span>Homes handed over</span></li>
+        <li class="astat"><b data-count="12">12</b><span>Design awards</span></li>
+      </ul>
+    </figure>
+    <ul class="credits reveal">
+      <li><small>Architecture</small>Studio Name</li>
+      <li><small>Interiors</small>Studio Name</li>
+      <li><small>Landscape</small>Studio Name</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ Call to action + footer ============ -->
+<section class="sec sec--ink sec--cta" id="contact">
+  <div class="wrap">
+    <div class="cta reveal">
+      <span class="cta__bg" aria-hidden="true"></span>
+      <h2>See it with <em>your own eyes.</em></h2>
+      <p>Visit the sales gallery, walk through the finishes and talk through your options. No pressure, no obligation.</p>
+      <div class="cta__btns">
+        <button class="btn btn--light" type="button" data-open-tour data-cursor>Book a private viewing</button>
+        <a class="btn btn--ghost" href="tel:+10000000000" data-cursor>+1 (000) 000-0000</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brandcol">
+        <div class="foot__brand"><span class="brand__mark" data-brand-mark></span><span class="brand__name" data-brand-lower>aurelle</span></div>
+        <p class="foot__tag">Waterfront residences, designed from the inside out.</p>
+        <div class="socials" aria-label="Social media">
+          <a href="#" aria-label="LinkedIn" data-cursor><svg viewBox="0 0 24 24"><path d="M5 9v10M5 5.2v.1M10 19V9m0 4a4 4 0 0 1 8 0v6"/></svg></a>
+          <a href="#" aria-label="X" data-cursor><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></a>
+          <a href="#" aria-label="Instagram" data-cursor><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2v.1"/></svg></a>
+        </div>
+      </div>
+      <nav class="foot__col" aria-label="Explore"><h4>Explore</h4>
+        <ul><li><a href="#availability" data-scroll data-cursor>The homes</a></li><li><a href="#amenities" data-scroll data-cursor>Shared spaces</a></li><li><a href="#location" data-scroll data-cursor>The address</a></li><li><a href="#about" data-scroll data-cursor>The builders</a></li></ul>
+      </nav>
+      <div class="foot__col"><h4>Sales gallery</h4>
+        <ul><li>123 Waterfront Avenue<br>Your City</li><li>Monday &ndash; Saturday<br>10:00 am &ndash; 6:00 pm</li></ul>
+      </div>
+      <div class="foot__col"><h4>Get in touch</h4>
+        <ul><li><a href="mailto:sales@example.com" data-cursor>sales@example.com</a></li><li><a href="tel:+10000000000" data-cursor>+1 (000) 000-0000</a></li><li><a href="#" data-open-tour data-cursor>Book a viewing</a></li></ul>
+      </div>
+    </div>
+    <div class="foot__legal">
+      <p>&copy; <span id="yr">2026</span> <span data-brand></span>. All rights reserved. Imagery shown is for illustration only and may be computer-generated; finishes, layouts, pricing and availability are subject to change without notice and do not form part of any offer or contract.</p>
+      <a href="#" id="to-top" data-cursor>Back to top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+    </div>
+  </div>
+</footer>
+</main>
+
+<!-- ============ Viewing modal ============ -->
+<dialog class="modal" id="tour-dialog" aria-labelledby="m-title">
+  <form method="dialog" class="modal__form" id="tour-form" novalidate>
+    <button type="button" class="modal__x" id="m-close" aria-label="Close">&times;</button>
+    <p class="eyebrow" id="m-eyebrow">Viewing</p>
+    <h2 id="m-title">Book a private viewing</h2>
+    <p class="modal__sub" id="m-sub">Leave your details and someone from the sales team will reach out within one business day.</p>
+    <div class="grid">
+      <label>Full name<input name="name" autocomplete="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
+      <label>I&rsquo;m interested in<select name="interest" id="m-interest"></select></label>
+    </div>
+    <label class="full">Anything we should know?<textarea name="message" rows="3"></textarea></label>
+    <p class="modal__err" id="m-err" hidden></p>
+    <button class="btn btn--light btn--wide" type="submit" id="m-submit">Book my viewing</button>
+    <div class="modal__ok" id="m-ok" hidden>
+      <div class="tick">&check;</div>
+      <h3>Thank you.</h3>
+      <p>Your request is in. We&rsquo;ll be in touch shortly.</p>
+    </div>
+  </form>
+</dialog>
+
+<div class="cursor" id="cursor" aria-hidden="true"><i></i></div>
+
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#0a0f13;color:#eef0e8;font:16px sans-serif">This experience needs JavaScript.</p></noscript>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
